@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sermon Prep Companion</title>
+<meta name="description" content="An AI assistant that helps preachers study Scripture and prepare sermons.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3fa;--panel:#fff;--ink:#1a1d3a;--muted:#5f6488;--line:#dfe2f1;--navy:#34318f;--gold:#b07d22;--goldbg:#faf1dc;--user:#34318f;--head:#34318f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0e22;--panel:#151936;--ink:#eceefb;--muted:#a1a6cc;--line:#262b55;--navy:#4a47c4;--gold:#e6b85c;--goldbg:#261f33;--user:#3e3bb0;--head:#e6b85c}}
+:root[data-theme="dark"]{--bg:#0c0e22;--panel:#151936;--ink:#eceefb;--muted:#a1a6cc;--line:#262b55;--navy:#4a47c4;--gold:#e6b85c;--goldbg:#261f33;--user:#3e3bb0;--head:#e6b85c}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:12px 20px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#17164f,#34318f 55%,#5a4bb8);border-bottom:3px solid #e6b85c;color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.title{flex:1;min-width:200px}
+h1{margin:0;font:600 24px "Newsreader",Georgia,serif;color:#f8e3ac}
+header p{margin:2px 0 0;color:#cfd2f5;font-size:13px}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.hist{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 20px;max-height:200px;overflow:auto}
+.hist.open{display:block}
+.hrow{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.hrow button.t{flex:1;text-align:left;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;padding:2px 0}
+.hrow small{color:var(--muted)}
+main{flex:1;overflow-y:auto;padding:20px;min-height:0}
+.wrap{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.welcome{background:var(--goldbg);border-left:3px solid var(--gold);padding:14px 16px;border-radius:4px}
+.welcome h2{margin:0 0 4px;font:600 18px "Newsreader",Georgia,serif}
+.welcome p{margin:0 0 10px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--gold);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip:hover{background:var(--gold);color:#fff}
+.msg{padding:12px 16px;border-radius:10px;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:var(--user);color:#fff;max-width:85%;white-space:pre-wrap}
+.bot{align-self:stretch;background:var(--panel);border:1px solid var(--line);font:17px/1.65 "Newsreader",Georgia,serif}
+.bot h3{font-family:"Instrument Sans",system-ui,sans-serif;margin:16px 0 4px;font-size:15px;color:var(--head)}
+.bot h3:first-child{margin-top:0}
+.bot p{margin:6px 0}.bot ul,.bot ol{margin:6px 0;padding-left:22px}.bot li{margin:3px 0}
+.bot blockquote{margin:8px 0;padding:2px 12px;border-left:3px solid var(--gold);color:var(--muted)}
+.bot hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.tools{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-family:"Instrument Sans",sans-serif;align-items:center}
+.tools .btn{font-size:12px;padding:3px 9px}
+.tools small{color:var(--muted);font-size:12px;margin-left:auto}
+.follow{display:flex;flex-wrap:wrap;gap:8px;font-family:"Instrument Sans",sans-serif}
+.err{color:#b3261e;font-size:14px}
+.modes{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 0;background:var(--panel);border-top:1px solid var(--line)}
+.modes .chip{white-space:nowrap;flex:none}
+.composer{background:var(--panel);padding:10px 20px 12px}
+.composer .wrap{flex-direction:row;align-items:flex-end}
+textarea{flex:1;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:none;max-height:140px;min-height:44px}
+button.send{font:600 14px "Instrument Sans",sans-serif;background:var(--navy);color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;min-width:74px}
+button.send.stop{background:#8a2a2a}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{font-size:12px;color:var(--muted);text-align:center;padding:0 20px 8px;background:var(--panel)}
+.panel{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 20px;max-height:50vh;overflow:auto}.panel.open{display:block}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.prow input{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;flex:1;min-width:170px}
+.muted{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.nt{border-left:4px solid var(--gold);padding:8px 10px;margin:8px 0;background:var(--bg);border-radius:4px}
+.nt p{margin:0 0 8px;white-space:pre-wrap;font:15px/1.5 "Newsreader",Georgia,serif}
+.votd{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+header .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.32)}
+header .btn:hover{background:rgba(255,255,255,.22);border-color:#e6b85c}
+header .btn.primary{background:#e6b85c;color:#17164f;border-color:#e6b85c;font-weight:600}
+.welcome{border-radius:10px;border-left-width:4px;background:linear-gradient(135deg,var(--goldbg),var(--panel))}
+.bot{border-left:3px solid var(--gold);box-shadow:0 1px 8px rgba(40,40,120,.07)}
+.user{background:linear-gradient(135deg,#34318f,#5a4bb8)}
+button.send{background:linear-gradient(135deg,#34318f,#5a4bb8)}
+.btn.primary{background:var(--navy)}
+.modes{background:var(--bg)}
+header{position:relative}
+#who{width:34px;height:34px;border-radius:50%;padding:0;font-weight:600}
+.menu{display:none;position:absolute;right:20px;top:100%;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:210px;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.menu.open{display:flex}.menu .mi{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+header .menu .btn{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#17164f,#34318f 55%,#5a4bb8);overflow:auto}
+body.authed .gate{display:none}
+.gate.load .card{visibility:hidden}
+.card{background:var(--panel);color:var(--ink);width:100%;max-width:400px;margin:auto;border-radius:14px;padding:28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;text-align:center}
+.card h2{margin:0;font:600 26px "Newsreader",Georgia,serif}
+.logo{font-size:38px;line-height:1}
+.sub{margin:0 0 6px;color:var(--muted);font-size:14px}
+.card input{font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;font:500 15px "Instrument Sans",sans-serif;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1f1f1f;cursor:pointer}
+.g-btn:hover{border-color:#9aa0d8}
+.g-main{background:linear-gradient(135deg,#34318f,#5a4bb8);color:#fff;border:0;border-radius:8px;padding:12px;font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.link{background:none;border:0;color:var(--head);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:2px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.gmsg{min-height:18px;margin:0;font-size:13px;color:var(--muted)}.gmsg.bad{color:#b3261e}
+.fine{margin:0;font-size:11px;color:var(--muted)}
+.row2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gate.recover .hide-r{display:none}
+@media print{header,.bar,.hist,.panel,.modes,.composer,.note,.tools,.follow{display:none!important}main{overflow:visible}body,html{height:auto;display:block}.bot{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><h1>Sermon Prep Companion</h1><p>Study the text, shape the message, preach with confidence.</p></div>
+  <div class="hb">
+    <button class="btn primary" id="new">New sermon</button>
+    <button class="btn" id="hbtn">Saved sermons</button>
+    <button class="btn" id="tbtn">Study tools</button>
+    <button class="btn" id="who" hidden aria-label="Account"></button>
+    <button class="btn" id="theme" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+  <div class="menu" id="menu"></div>
+</header>
+<div class="hist" id="hist"></div>
+<div class="panel" id="panel"></div>
+<div class="bar">
+  <label>Tradition
+    <select id="trad"><option>Non-denominational evangelical</option><option>Baptist</option><option>Reformed / Presbyterian</option><option>Pentecostal / Charismatic</option><option>Methodist / Anglican</option><option>Catholic</option><option>Seventh-day Adventist</option></select></label>
+  <label>Bible translation
+    <select id="tr"><option>KJV</option><option>NIV</option><option>ESV</option><option>NKJV</option><option>NASB</option><option>NLT</option><option>Twi Bible</option></select></label>
+  <label>Sermon length
+    <select id="len"><option>15 minutes</option><option>30 minutes</option><option>45 minutes</option><option>60 minutes</option></select></label>
+  <label>Audience
+    <select id="aud"><option>Mixed congregation</option><option>Youth</option><option>Men</option><option>Women</option><option>Children</option><option>Seekers and new believers</option></select></label>
+  <label>Reply language
+    <select id="lang"><option>English</option><option>Twi</option><option>French</option><option>Spanish</option><option>Portuguese</option></select></label>
+</div>
+<main id="main"><div class="wrap" id="log"></div></main>
+<div class="modes" id="modes" aria-label="Quick sermon tools"></div>
+<div class="composer"><div class="wrap">
+  <textarea id="in" rows="1" placeholder="Type a passage, topic, or question…" aria-label="Your message"></textarea>
+  <button class="send" id="send">Send</button>
+</div></div>
+<div class="note">AI can make mistakes. Check Scripture references and quotations against your Bible, and let the Holy Spirit guide your final message.</div>
+
+<div class="gate load" id="gate"><div class="card">
+  <div class="logo">📖</div>
+  <h2>Sermon Prep Companion</h2>
+  <p class="sub">Sign in to study Scripture and prepare sermons. Your saved sermons and notes follow you to every device.</p>
+  <button class="g-btn hide-r" id="gGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg> Continue with Google</button>
+  <div class="or hide-r"><span>or</span></div>
+  <input class="hide-r" id="gEmail" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address">
+  <input id="gPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+  <button class="g-main" id="gSubmit">Sign in</button>
+  <button class="link hide-r" id="gLink">Email me a sign-in link</button>
+  <div class="row2 hide-r"><button class="link" id="gToggle">Create an account</button><button class="link" id="gForgot">Forgot password?</button></div>
+  <p class="gmsg" id="gMsg" role="status"></p>
+  <p class="fine">AI can make mistakes. Check Scripture references against your Bible.</p>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+function startApp(){
+const STARTS = [
+  ["Outline from a passage","Create a sermon outline on John 15:1–11."],
+  ["Context for a text","Give me the historical and literary context of Philippians 4:4–13."],
+  ["Sermon on a topic","Help me prepare a sermon on faith during hard times."],
+  ["Illustrations","Suggest illustrations for a sermon on the Good Samaritan."],
+  ["Strong intro","Write three opening hooks for a sermon on forgiveness."]
+];
+const MODES = [
+  ["Passage study","Give a passage study of: "],
+  ["Outline","Create a sermon outline on: "],
+  ["Illustrations","Suggest illustrations and stories for: "],
+  ["Application","Give practical applications for different life situations for: "],
+  ["Intro and conclusion","Write an introduction and a conclusion for a sermon on: "],
+  ["Prayer","Write an opening and a closing prayer for a sermon on: "],
+  ["Series planner","Plan a 4-week sermon series on: "],
+  ["Full manuscript","Write a full sermon manuscript on: "],
+  ["Key words","Explain the key words in the original language (Hebrew or Greek) for: "]
+];
+const FOLLOW = [
+  ["Make it shorter","Make that shorter and tighter."],
+  ["Add illustrations","Add vivid illustrations to that."],
+  ["Add application","Add practical application points to that."],
+  ["Closing prayer","Write a closing prayer for it."],
+  ["Full manuscript","Turn that into a full sermon manuscript."],
+  ["For youth","Rework that for a youth audience."]
+];
+const $ = id => document.getElementById(id);
+const log = $("log"), input = $("in"), sendBtn = $("send"), main = $("main");
+const SETS = ["trad","tr","len","aud","lang"];
+let history = [], chatId = null, busy = false, ctrl = null;
+
+const store = {
+  k(k){ return "sp:"+(window.UID||"anon")+":"+k; },
+  get(k, d){ try{ const v = localStorage.getItem(this.k(k)); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(this.k(k), JSON.stringify(v)); }catch(e){} if(window.cloudPush) window.cloudPush(k, v); }
+};
+const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+function md(src){
+  let out = "", list = null; const close = () => { if(list){ out += "</"+list+">"; list = null; } };
+  for(const raw of src.split("\n")){
+    const l = raw.trimEnd(); let m;
+    if((m = l.match(/^#{1,6}\s+(.*)/))){ close(); out += "<h3>"+inline(m[1])+"</h3>"; }
+    else if(/^\s*(---|\*\*\*)\s*$/.test(l)){ close(); out += "<hr>"; }
+    else if((m = l.match(/^\s*[-*•]\s+(.*)/))){ if(list!=="ul"){ close(); out+="<ul>"; list="ul"; } out += "<li>"+inline(m[1])+"</li>"; }
+    else if((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ if(list!=="ol"){ close(); out+="<ol>"; list="ol"; } out += "<li>"+inline(m[1])+"</li>"; }
+    else if((m = l.match(/^>\s?(.*)/))){ close(); out += "<blockquote>"+inline(m[1])+"</blockquote>"; }
+    else if(!l.trim()) close();
+    else { close(); out += "<p>"+inline(l)+"</p>"; }
+  }
+  close(); return out;
+}
+const words = t => t.trim().split(/\s+/).length;
+
+function welcome(){
+  const w = document.createElement("div"); w.className = "welcome"; w.id = "welcome";
+  w.innerHTML = "<h2>What are you preaching on?</h2><p>Share a passage, a topic, or a rough idea. I can help with context, outlines, illustrations, application, and prayers. Try one:</p>";
+  const c = document.createElement("div"); c.className = "chips";
+  STARTS.forEach(([l,t]) => { const b = document.createElement("button"); b.className="chip"; b.textContent=l; b.onclick=()=>{ input.value=t; send(); }; c.appendChild(b); });
+  w.appendChild(c);
+  const v = VOTD[Math.floor(Date.now()/864e5) % VOTD.length], vd = el("div","votd");
+  const vb = el("button","chip","Reflect on it"); vb.onclick = () => { input.value = "Explain "+v+" and give me a short sermon angle from it."; send(); };
+  vd.append(el("span",null,"Verse of the day: "+v), vb); w.appendChild(vd); log.appendChild(w);
+}
+function add(role, text){
+  const d = document.createElement("div"); d.className = "msg " + (role==="user"?"user":"bot");
+  if(role==="user") d.textContent = text; else d.innerHTML = md(text);
+  log.appendChild(d); main.scrollTop = main.scrollHeight; return d;
+}
+function clearFollow(){ document.querySelectorAll(".follow").forEach(e=>e.remove()); }
+function finish(d, text){
+  clearFollow();
+  const t = document.createElement("div"); t.className = "tools";
+  const mk = (label, fn) => { const b = document.createElement("button"); b.className="btn"; b.textContent=label; b.onclick=()=>fn(b); t.appendChild(b); };
+  mk("Copy", async b => { try{ await navigator.clipboard.writeText(text); b.textContent="Copied"; }catch(e){ b.textContent="Copy failed"; } setTimeout(()=>b.textContent="Copy",1500); });
+  mk("Save as file", b => {
+    const u = URL.createObjectURL(new Blob([text], {type:"text/plain"})), l = document.createElement("a");
+    l.href = u; l.download = "sermon-notes.txt"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  });
+  mk("Save note", b => { const sel = saveNote(text); b.textContent = sel ? "Saved selection" : "Saved to notes"; setTimeout(()=>b.textContent="Save note",1800); });
+  mk("Print", () => window.print());
+  mk("Regenerate", () => regenerate());
+  const s = document.createElement("small"); s.textContent = words(text) + " words"; t.appendChild(s);
+  d.appendChild(t);
+  const f = document.createElement("div"); f.className = "follow";
+  FOLLOW.forEach(([l,p]) => { const b = document.createElement("button"); b.className="chip"; b.textContent=l; b.onclick=()=>{ input.value=p; send(); }; f.appendChild(b); });
+  log.appendChild(f); main.scrollTop = main.scrollHeight;
+}
+function setBusy(b){ busy = b; sendBtn.textContent = b ? "Stop" : "Send"; sendBtn.classList.toggle("stop", b); }
+function settings(){ const o = {}; SETS.forEach(k => o[k] = $(k).value); return o; }
+async function run(){
+  const bot = add("bot", "Thinking…");
+  const msgs = history.map(m => ({role:m.role, content:m.content}));
+  ctrl = new AbortController(); let partial = "";
+  const keep = () => { history.push({role:"assistant", content:partial}); bot.innerHTML = md(partial); finish(bot, partial); persist(); };
+  try{
+    const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+((window.getToken && await window.getToken()) || "")}, body:JSON.stringify({settings:settings(), messages:msgs}), signal:ctrl.signal});
+    if(!r.ok){ const e = await r.json().catch(() => ({})); throw {status:r.status, message:e.error}; }
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    while(true){
+      const {done, value} = await reader.read(); if(done) break;
+      buf += dec.decode(value, {stream:true});
+      const lines = buf.split("\n"); buf = lines.pop();
+      for(const ln of lines){
+        if(!ln.startsWith("data:")) continue;
+        const d = ln.slice(5).trim(); if(!d) continue;
+        let j; try{ j = JSON.parse(d); }catch(x){ continue; }
+        if(j.type==="content_block_delta" && j.delta && j.delta.text){ partial += j.delta.text; bot.innerHTML = md(partial); main.scrollTop = main.scrollHeight; }
+        else if(j.type==="error") throw {message:(j.error && j.error.message) || "Stream error"};
+      }
+    }
+    if(!partial) throw {message:"The reply came back empty."};
+    keep();
+  }catch(e){
+    if(partial){ keep(); }
+    else if(ctrl.signal.aborted || (e && e.name==="AbortError")){ bot.remove(); history.pop(); }
+    else {
+      history.pop();
+      if(e && e.status===401 && window.showGate) window.showGate();
+      const m = e && e.status===429 ? "The service is busy. Wait a moment, then send your message again." : (e && e.message && e.status ? e.message : "Could not reach the assistant. Check your connection and send your message again.");
+      bot.innerHTML = '<span class="err">' + esc(m) + "</span>";
+    }
+  }
+  setBusy(false); ctrl = null; input.focus();
+}
+async function send(){
+  if(busy){ if(ctrl) ctrl.abort(); return; }
+  const text = input.value.trim(); if(!text) return;
+  input.value = ""; input.style.height = "auto";
+  const w = $("welcome"); if(w) w.remove();
+  clearFollow(); add("user", text); history.push({role:"user", content:text}); setBusy(true); await run();
+}
+function regenerate(){
+  if(busy || history.length<2 || history[history.length-1].role!=="assistant") return;
+  history.pop(); const bots = log.querySelectorAll(".bot"); bots[bots.length-1].remove(); clearFollow(); setBusy(true); run();
+}
+/* saved sermons */
+function persist(){
+  if(!history.length) return;
+  const all = store.get("sp_chats", []);
+  if(!chatId) chatId = "c" + Date.now();
+  const title = history[0].content.slice(0, 60);
+  const i = all.findIndex(c => c.id===chatId), rec = {id:chatId, title, ts:Date.now(), history};
+  if(i>=0) all[i] = rec; else all.unshift(rec);
+  store.set("sp_chats", all.slice(0, 30));
+}
+function render(){
+  log.innerHTML = ""; if(!history.length){ welcome(); return; }
+  history.forEach(m => add(m.role==="user"?"user":"bot", m.content));
+  const bots = log.querySelectorAll(".bot"); if(bots.length && history[history.length-1].role==="assistant") finish(bots[bots.length-1], history[history.length-1].content);
+}
+function newChat(){ if(busy && ctrl) ctrl.abort(); history = []; chatId = null; render(); $("hist").classList.remove("open"); input.focus(); }
+function showHist(){
+  const h = $("hist"); h.classList.toggle("open"); if(!h.classList.contains("open")) return;
+  const all = store.get("sp_chats", []); h.innerHTML = "";
+  if(!all.length){ h.textContent = "No saved sermons yet. Your conversations are saved automatically in this browser."; return; }
+  all.forEach(c => {
+    const r = document.createElement("div"); r.className = "hrow";
+    const t = document.createElement("button"); t.className = "t"; t.textContent = c.title;
+    t.onclick = () => { history = c.history; chatId = c.id; render(); h.classList.remove("open"); };
+    const d = document.createElement("small"); d.textContent = new Date(c.ts).toLocaleDateString();
+    const x = document.createElement("button"); x.className = "btn"; x.textContent = "Delete";
+    x.onclick = () => { store.set("sp_chats", store.get("sp_chats", []).filter(z => z.id!==c.id)); if(chatId===c.id){ history=[]; chatId=null; render(); } showHist(); showHist(); };
+    r.append(t, d, x); h.appendChild(r);
+  });
+}
+/* setup */
+MODES.forEach(([l,p]) => { const b = document.createElement("button"); b.className="chip"; b.textContent=l; b.onclick=()=>{ input.value=p; input.focus(); input.setSelectionRange(p.length,p.length); }; $("modes").appendChild(b); });
+const saved = store.get("sp_settings", {});
+SETS.forEach(k => { const el = $(k); if(saved[k] && [...el.options].some(o=>o.value===saved[k])) el.value = saved[k]; else if(k==="tr") el.value="NIV"; else if(k==="len") el.value="30 minutes"; el.onchange = () => store.set("sp_settings", settings()); });
+$("new").onclick = newChat; $("hbtn").onclick = showHist;
+$("theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+  const nx = cur==="dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; store.set("sp_theme", nx);
+};
+const th = store.get("sp_theme", null); if(th) document.documentElement.dataset.theme = th;
+sendBtn.onclick = send;
+input.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight,140)+"px"; });
+/* study tools: Bible navigator, reading plans, notes, verse of the day */
+const BOOKS = [["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],["Nehemiah",13],["Esther",10],["Job",42],["Psalm",150],["Proverbs",31],["Ecclesiastes",12],["Song of Solomon",8],["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4],["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]];
+const VOTD = ["John 15:5","Psalm 23:1–3","Romans 8:28","Philippians 4:6–7","Isaiah 40:31","Proverbs 3:5–6","Matthew 11:28–30","Joshua 1:9","2 Timothy 3:16–17","Jeremiah 29:11–13","Ephesians 2:8–10","Hebrews 11:1–3","Galatians 2:20","Micah 6:8"];
+const seq = (n, f) => Array.from({length:n}, (_, i) => f(i+1));
+const PLANS = [
+  {id:"john", name:"Gospel of John", desc:"21 days", days:seq(21, i => "John "+i)},
+  {id:"prov", name:"Proverbs for leaders", desc:"31 days", days:seq(31, i => "Proverbs "+i)},
+  {id:"mount", name:"Sermon on the Mount", desc:"7 days", days:["Matthew 5:1–12","Matthew 5:13–20","Matthew 5:21–48","Matthew 6:1–18","Matthew 6:19–34","Matthew 7:1–12","Matthew 7:13–29"]},
+  {id:"phil", name:"Philippians", desc:"4 days", days:seq(4, i => "Philippians "+i)}
+];
+const COLORS = ["#e8c547","#7fc8a9","#7aa7e0","#e58f8f"];
+const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let ptab = "bible";
+function ask(p){ $("panel").classList.remove("open"); input.value = p; send(); }
+function saveNote(text){
+  const sel = (getSelection().toString() || "").trim();
+  const all = store.get("sp_notes", []);
+  all.unshift({id:Date.now(), text:sel || text, color:0});
+  store.set("sp_notes", all.slice(0, 100)); return !!sel;
+}
+function drawPanel(tab){
+  ptab = tab; const p = $("panel"); p.innerHTML = ""; p.classList.add("open"); $("hist").classList.remove("open");
+  const tabs = el("div","ptabs");
+  [["bible","Bible"],["plans","Reading plans"],["notes","Notes"]].forEach(([k,l]) => { const b = el("button","btn"+(k===tab?" primary":""),l); b.onclick = () => drawPanel(k); tabs.appendChild(b); });
+  const x = el("button","btn","Close"); x.onclick = () => p.classList.remove("open"); tabs.appendChild(x);
+  p.appendChild(tabs);
+  if(tab==="bible") drawBible(p); else if(tab==="plans") drawPlans(p); else drawNotes(p);
+}
+function drawBible(p){
+  p.appendChild(el("p","muted","Pick a passage, then choose what to study. The assistant explains it; check wording in your own Bible."));
+  const row = el("div","prow");
+  const bs = el("select"); bs.setAttribute("aria-label","Book");
+  BOOKS.forEach(([n]) => { const o = el("option",null,n); o.value = n; bs.appendChild(o); });
+  const cs = el("select"); cs.setAttribute("aria-label","Chapter");
+  const fill = () => { cs.innerHTML = ""; for(let i=1;i<=BOOKS[bs.selectedIndex][1];i++){ const o = el("option",null,i); o.value = i; cs.appendChild(o); } };
+  bs.onchange = fill; bs.value = "John"; fill();
+  const vs = el("input"); vs.placeholder = "Verses (optional), e.g. 1–11"; vs.setAttribute("aria-label","Verses");
+  row.append(bs, cs, vs); p.appendChild(row);
+  const ref = () => bs.value+" "+cs.value+(vs.value.trim() ? ":"+vs.value.trim() : "");
+  const acts = [["Explain this passage","Explain "],["Context and background","Give the historical and literary context of "],["Sermon outline","Create a sermon outline on "],["Key words","Explain the key original-language words in "],["Cross-references","Suggest cross-references and related passages for "],["Application","Give practical applications from "]];
+  const c = el("div","chips");
+  acts.forEach(([l,pre]) => { const b = el("button","chip",l); b.onclick = () => ask(pre+ref()+"."); c.appendChild(b); });
+  p.appendChild(c);
+}
+function drawPlans(p){
+  const prog = store.get("sp_plans", {});
+  PLANS.forEach(pl => {
+    const done = prog[pl.id] || 0, fin = done >= pl.days.length, r = el("div","hrow");
+    const info = el("div"); info.style.flex = "1";
+    info.append(el("strong",null,pl.name), el("div","muted", pl.desc+". "+(fin ? "Completed." : "Day "+(done+1)+" of "+pl.days.length+": "+pl.days[done])));
+    r.appendChild(info);
+    const mk = (l, fn) => { const b = el("button","btn",l); b.onclick = fn; r.appendChild(b); };
+    if(!fin){
+      mk("Read today", () => ask("Walk me through "+pl.days[done]+" as today’s reading in the plan “"+pl.name+"”. Summarize it, explain the key ideas, and suggest one preaching angle."));
+      mk("Mark done", () => { prog[pl.id] = done+1; store.set("sp_plans", prog); drawPanel("plans"); });
+    }
+    mk("Restart", () => { prog[pl.id] = 0; store.set("sp_plans", prog); drawPanel("plans"); });
+    p.appendChild(r);
+  });
+}
+function drawNotes(p){
+  const all = store.get("sp_notes", []);
+  if(!all.length){ p.appendChild(el("p","muted","Select text in any reply and tap Save note to highlight and keep it here. With nothing selected, the whole reply is saved. Notes stay in this browser.")); return; }
+  all.forEach(n => {
+    const d = el("div","nt"); d.style.borderLeftColor = COLORS[n.color % COLORS.length];
+    d.appendChild(el("p",null,n.text.length>500 ? n.text.slice(0,500)+"…" : n.text));
+    const mk = (l, fn) => { const b = el("button","btn",l); b.style.marginRight = "6px"; b.onclick = fn; d.appendChild(b); };
+    mk("Change color", () => { n.color = (n.color+1) % COLORS.length; store.set("sp_notes", all); drawPanel("notes"); });
+    mk("Copy", async () => { try{ await navigator.clipboard.writeText(n.text); }catch(e){} });
+    mk("Delete", () => { store.set("sp_notes", all.filter(z => z.id!==n.id)); drawPanel("notes"); });
+    p.appendChild(d);
+  });
+}
+$("tbtn").onclick = () => { const p = $("panel"); if(p.classList.contains("open")) p.classList.remove("open"); else drawPanel(ptab); };
+$("hbtn").onclick = () => { $("panel").classList.remove("open"); showHist(); };
+
+render();
+}
+</script>
+<script>
+(function(){
+const g = id => document.getElementById(id), gate = g("gate");
+let sb = null, started = false, mode = "in", recovery = false; const timers = {};
+const msg = (t, bad) => { const m = g("gMsg"); m.textContent = t || ""; m.className = "gmsg" + (bad ? " bad" : ""); };
+window.showGate = () => { gate.classList.remove("load"); document.body.classList.remove("authed"); };
+window.cloudPush = (k, v) => {
+  if(!sb || !window.UID) return; clearTimeout(timers[k]);
+  timers[k] = setTimeout(async () => { try{ await sb.from("user_data").upsert({user_id:window.UID, key:k, value:v, updated_at:new Date().toISOString()}); }catch(e){} }, 900);
+};
+function setMode(m){
+  mode = m; g("gSubmit").textContent = m==="in" ? "Sign in" : "Create account";
+  g("gToggle").textContent = m==="in" ? "Create an account" : "I already have an account";
+  g("gPass").autocomplete = m==="in" ? "current-password" : "new-password"; msg("");
+}
+function setupWho(u){
+  const b = g("who"), m = g("menu"), meta = u.user_metadata || {};
+  const name = meta.full_name || meta.name || u.email || "Account";
+  b.textContent = name.trim().charAt(0).toUpperCase(); b.title = u.email || name; b.hidden = false;
+  m.innerHTML = ""; const e = document.createElement("div"); e.className = "mi"; e.textContent = (meta.full_name ? meta.full_name+"\n" : "") + (u.email || "");
+  e.style.whiteSpace = "pre-line";
+  const o = document.createElement("button"); o.className = "btn"; o.textContent = "Sign out"; o.onclick = () => sb.auth.signOut();
+  m.append(e, o); b.onclick = () => m.classList.toggle("open");
+}
+async function enter(sess){
+  if(started) return; started = true;
+  const u = sess.user; window.UID = u.id;
+  try{
+    const {data, error} = await sb.from("user_data").select("key,value");
+    if(!error && data) data.forEach(r => { try{ localStorage.setItem("sp:"+u.id+":"+r.key, JSON.stringify(r.value)); }catch(e){} });
+  }catch(e){}
+  setupWho(u); document.body.classList.add("authed"); startApp();
+}
+function showRecovery(){
+  gate.classList.remove("load"); gate.classList.add("recover"); document.body.classList.remove("authed");
+  g("gPass").value = ""; g("gPass").placeholder = "New password"; g("gPass").autocomplete = "new-password";
+  g("gSubmit").textContent = "Save new password"; msg("Choose a new password.");
+  g("gSubmit").onclick = async () => {
+    const p = g("gPass").value; if(p.length < 6){ msg("Use at least 6 characters.", true); return; }
+    const {error} = await sb.auth.updateUser({password:p}); if(error){ msg(error.message, true); return; }
+    location.href = location.origin;
+  };
+}
+async function boot(){
+  let cfg = null; try{ const r = await fetch("/api/config"); if(r.ok) cfg = await r.json(); }catch(e){}
+  gate.classList.remove("load");
+  if(!cfg || !cfg.url || !cfg.anonKey || !window.supabase){ msg("Sign-in is not set up yet. The site owner needs to add the Supabase settings.", true); return; }
+  sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  window.getToken = async () => { const {data} = await sb.auth.getSession(); return data.session ? data.session.access_token : null; };
+  g("gGoogle").onclick = async () => { msg(""); const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.origin}}); if(error) msg(error.message, true); };
+  g("gToggle").onclick = () => setMode(mode==="in" ? "up" : "in");
+  g("gSubmit").onclick = async () => {
+    const email = g("gEmail").value.trim(), pass = g("gPass").value;
+    if(!email || !pass){ msg("Enter your email and password.", true); return; }
+    if(mode==="up" && pass.length < 6){ msg("Use a password with at least 6 characters.", true); return; }
+    msg("Please wait…");
+    const res = mode==="in" ? await sb.auth.signInWithPassword({email, password:pass}) : await sb.auth.signUp({email, password:pass, options:{emailRedirectTo:location.origin}});
+    if(res.error){ msg(res.error.message, true); return; }
+    if(mode==="up" && !res.data.session) msg("Check your email to confirm your account, then sign in.");
+  };
+  g("gLink").onclick = async () => {
+    const email = g("gEmail").value.trim(); if(!email){ msg("Enter your email first.", true); return; }
+    const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.origin}});
+    msg(error ? error.message : "Check your email for a sign-in link.", !!error);
+  };
+  g("gForgot").onclick = async () => {
+    const email = g("gEmail").value.trim(); if(!email){ msg("Enter your email first.", true); return; }
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin});
+    msg(error ? error.message : "Check your email for a password reset link.", !!error);
+  };
+  g("gPass").addEventListener("keydown", e => { if(e.key==="Enter") g("gSubmit").click(); });
+  sb.auth.onAuthStateChange((ev, sess) => {
+    if(ev==="PASSWORD_RECOVERY"){ recovery = true; showRecovery(); return; }
+    if(ev==="SIGNED_OUT"){ location.reload(); return; }
+    if(ev==="SIGNED_IN" && sess && !recovery){ if(started) document.body.classList.add("authed"); else enter(sess); }
+  });
+  const {data} = await sb.auth.getSession();
+  if(data.session && !started && !recovery) enter(data.session);
+}
+boot();
+})();
+</script>
+</body>
+</html>
