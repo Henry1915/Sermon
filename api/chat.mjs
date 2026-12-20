@@ -1,5 +1,5 @@
-// Netlify Function: secure proxy between the website and the Anthropic API.
-// The API key lives only in Netlify environment variables, never in the browser.
+// Vercel Function: secure proxy between the website and OpenRouter.
+// The API key lives only in Vercel environment variables, never in the browser.
 
 const OPTS = {
   trad: ["Non-denominational evangelical", "Baptist", "Reformed / Presbyterian", "Pentecostal / Charismatic", "Methodist / Anglican", "Catholic", "Seventh-day Adventist"],
@@ -26,27 +26,32 @@ Preacher's settings: tradition = ${s.trad}; Bible translation = ${s.tr}; sermon 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 
-export default async (req) => {
+export default async function handler(req) {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  const key = Netlify.env.get("ANTHROPIC_API_KEY");
-  const sbUrl = Netlify.env.get("SUPABASE_URL");
-  const sbAnon = Netlify.env.get("SUPABASE_ANON_KEY");
-  if (!key || !sbUrl || !sbAnon) return json({ error: "The site is not configured yet. Add ANTHROPIC_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY." }, 500);
+  const key = process.env.OPENROUTER_API_KEY;
+  const sbUrl = process.env.SUPABASE_URL;
+  const sbAnon = process.env.SUPABASE_ANON_KEY;
+  if (!key || !sbUrl || !sbAnon) {
+    return json({ error: "The site is not configured yet. Add OPENROUTER_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY." }, 500);
+  }
 
-  // Only signed-in users may use the assistant: verify the Supabase session token.
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "Please sign in to continue." }, 401);
+
   let user;
   try {
-    const who = await fetch(`${sbUrl}/auth/v1/user`, { headers: { apikey: sbAnon, authorization: `Bearer ${token}` } });
+    const who = await fetch(`${sbUrl}/auth/v1/user`, {
+      headers: { apikey: sbAnon, authorization: `Bearer ${token}` },
+    });
     if (!who.ok) return json({ error: "Your session has expired. Please sign in again." }, 401);
     user = await who.json();
   } catch {
     return json({ error: "Could not verify your sign-in. Try again." }, 502);
   }
-  // Optional: restrict the site to specific emails (comma-separated list in ALLOWED_EMAILS).
-  const allowed = (Netlify.env.get("ALLOWED_EMAILS") || "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
+
+  const allowed = (process.env.ALLOWED_EMAILS || "")
+    .toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
   if (allowed.length && !allowed.includes((user.email || "").toLowerCase())) {
     return json({ error: "This account does not have access." }, 403);
   }
@@ -65,15 +70,19 @@ export default async (req) => {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Bad request" }, 400);
 
-  const upstream = await fetch("https://api.anthropic.com/v1/messages", {
+  const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${key}`,
+      "HTTP-Referer": "https://sermon-prep-theta.vercel.app",
+      "X-Title": "Sermon Prep Companion",
+    },
     body: JSON.stringify({
-      model: Netlify.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5",
+      model: process.env.OPENROUTER_MODEL || "openrouter/free",
       max_tokens: 3000,
       stream: true,
-      system: SYSTEM(settings),
-      messages: msgs,
+      messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
     }),
   });
 
@@ -81,10 +90,43 @@ export default async (req) => {
     console.error("Anthropic error", upstream.status, await upstream.text());
     return json(
       { error: upstream.status === 429 ? "The service is busy. Try again shortly." : "The assistant could not respond. Try again." },
-      upstream.status === 429 ? 429 : 502
+      upstream.status === 429 ? 429 : 502,
     );
   }
-  return new Response(upstream.body, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache" } });
-};
 
-export const config = { path: "/api/chat" };
+  // Translate OpenAI-compatible SSE chunks into the Anthropic-style events
+  // already consumed by the existing browser client.
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let buffer = "";
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        for await (const chunk of upstream.body) {
+          buffer += decoder.decode(chunk, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const raw = line.slice(5).trim();
+            if (!raw || raw === "[DONE]") continue;
+            let event;
+            try { event = JSON.parse(raw); } catch { continue; }
+            const text = event?.choices?.[0]?.delta?.content;
+            if (!text) continue;
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text } })}\n\n`));
+          }
+        }
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+  });
+  return new Response(stream, {
+    headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
+  });
+}
+
+export const config = { maxDuration: 60 };

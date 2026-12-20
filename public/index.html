@@ -83,24 +83,101 @@ header{position:relative}
 .menu{display:none;position:absolute;right:20px;top:100%;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:210px;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .menu.open{display:flex}.menu .mi{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 header .menu .btn{background:var(--bg);color:var(--ink);border-color:var(--line)}
-.gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#17164f,#34318f 55%,#5a4bb8);overflow:auto}
+.gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,rgba(255,255,255,.98) 0 8%,transparent 28%),radial-gradient(circle at 4% 3%,rgba(119,172,255,.3) 0 18%,transparent 31%),radial-gradient(circle at 100% 88%,rgba(119,172,255,.27) 0 16%,transparent 31%),linear-gradient(145deg,#e9f1ff 0%,#dce9ff 48%,#eef4ff 100%);overflow:auto;color:#0c1c4d}
+.gate:before,.gate:after{content:"";position:absolute;border:2px solid rgba(255,255,255,.82);border-radius:50%;pointer-events:none;filter:drop-shadow(0 0 12px rgba(79,145,255,.2))}
+.gate:before{width:420px;height:420px;left:-235px;top:-220px;box-shadow:inset 0 0 0 34px rgba(134,183,255,.11),inset 0 0 0 36px rgba(255,255,255,.42)}
+.gate:after{width:300px;height:300px;right:-170px;bottom:-165px;box-shadow:inset 0 0 0 25px rgba(134,183,255,.12),inset 0 0 0 27px rgba(255,255,255,.4)}
 body.authed .gate{display:none}
 .gate.load .card{visibility:hidden}
-.card{background:var(--panel);color:var(--ink);width:100%;max-width:400px;margin:auto;border-radius:14px;padding:28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px;text-align:center}
-.card h2{margin:0;font:600 26px "Newsreader",Georgia,serif}
-.logo{font-size:38px;line-height:1}
-.sub{margin:0 0 6px;color:var(--muted);font-size:14px}
-.card input{font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;font:500 15px "Instrument Sans",sans-serif;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1f1f1f;cursor:pointer}
-.g-btn:hover{border-color:#9aa0d8}
-.g-main{background:linear-gradient(135deg,#34318f,#5a4bb8);color:#fff;border:0;border-radius:8px;padding:12px;font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
-.link{background:none;border:0;color:var(--head);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:2px}
-.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
-.gmsg{min-height:18px;margin:0;font-size:13px;color:var(--muted)}.gmsg.bad{color:#b3261e}
+.card{position:relative;z-index:1;background:rgba(255,255,255,.38);color:#0b1b4e;width:100%;max-width:430px;margin:auto;border:1px solid rgba(255,255,255,.82);border-radius:34px;padding:30px 26px 24px;box-shadow:0 24px 70px rgba(49,105,204,.2),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;gap:12px;text-align:center}
+.card h2{margin:10px 0 4px;font:700 clamp(34px,8vw,48px)/1.05 "Instrument Sans",system-ui,sans-serif;letter-spacing:-2px;color:#08194a}
+.logo{width:112px;height:112px;margin:0 auto;border-radius:32px;display:grid;place-items:center;font-size:58px;line-height:1;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(207,227,255,.56));border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 32px rgba(48,100,202,.17),inset 0 2px 4px rgba(255,255,255,.95)}
+.sub{margin:0 0 4px;color:#425a8f;font-size:14px;display:none}
+.field{position:relative;display:flex;align-items:center;text-align:left;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.88);border-radius:22px;box-shadow:0 8px 18px rgba(62,111,201,.12),inset 0 1px 2px rgba(255,255,255,.8);overflow:hidden}
+.field .ficon{width:62px;display:grid;place-items:center;font-size:26px;color:#496693;border-right:2px solid rgba(85,110,159,.5)}
+.field input{width:100%;font:600 18px "Instrument Sans",system-ui,sans-serif;padding:18px 16px;border:0;outline:0;background:transparent;color:#122452;min-width:0}
+.field input::placeholder{color:#5f6f93;opacity:1}
+.field .eye{border:0;background:transparent;color:#496693;font-size:24px;padding:8px 16px;cursor:pointer}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:12px;font:600 17px "Instrument Sans",sans-serif;padding:17px;border:1px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(255,255,255,.5);color:#0a1d4e;box-shadow:0 8px 18px rgba(62,111,201,.12),inset 0 1px 2px rgba(255,255,255,.8);cursor:pointer}
+.g-btn:hover{background:rgba(255,255,255,.72);border-color:#fff}
+.g-main{background:linear-gradient(105deg,#128cf2 0%,#155be9 57%,#3c20dc 100%);color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:24px;padding:16px;font:700 19px "Instrument Sans",sans-serif;cursor:pointer;box-shadow:0 12px 25px rgba(31,86,226,.34),inset 0 1px 1px rgba(255,255,255,.65)}
+.g-main:after{content:"→";float:right;width:38px;height:38px;margin-top:-8px;margin-right:-5px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.17);font-size:28px;font-weight:400}
+.link{background:none;border:0;color:#1649b5;font:700 16px "Instrument Sans",sans-serif;cursor:pointer;text-decoration:none;padding:4px}
+.row2{justify-content:center}.row2 #gForgot{position:absolute;right:32px;top:326px;font-size:14px}
+.or{display:flex;align-items:center;gap:18px;color:#687aa3;font-size:15px}.or:before,.or:after{content:"";flex:1;border-top:1px solid rgba(65,96,151,.55)}
+.gmsg{min-height:18px;margin:0;font-size:13px;color:#425a8f}.gmsg.bad{color:#b3261e}
 .fine{margin:0;font-size:11px;color:var(--muted)}
-.row2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
 .gate.recover .hide-r{display:none}
+@media(max-width:520px){.gate{padding:18px 14px}.card{padding:24px 18px 22px;border-radius:30px}.logo{width:104px;height:104px}.row2 #gForgot{right:24px;top:313px}}
 @media print{header,.bar,.hist,.panel,.modes,.composer,.note,.tools,.follow{display:none!important}main{overflow:visible}body,html{height:auto;display:block}.bot{border:0}}
+
+/* Glass look shared with the sign-in screen */
+:root{--bg:rgba(255,255,255,.55);--panel:rgba(255,255,255,.42);--ink:#0b1b4e;--muted:#425a8f;--line:rgba(255,255,255,.92);--navy:#155be9;--gold:#1649b5;--goldbg:rgba(255,255,255,.5);--user:#155be9;--head:#155be9;--glass-sh:0 10px 28px rgba(49,105,204,.16),inset 0 1px 1px rgba(255,255,255,.9);--cta:linear-gradient(105deg,#128cf2 0%,#155be9 57%,#3c20dc 100%);--page:radial-gradient(circle at 50% 0%,rgba(255,255,255,.95) 0 8%,transparent 30%),radial-gradient(circle at 0 0,rgba(119,172,255,.32) 0 18%,transparent 32%),radial-gradient(circle at 100% 100%,rgba(119,172,255,.28) 0 16%,transparent 32%),linear-gradient(145deg,#e9f1ff,#dce9ff 48%,#eef4ff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:rgba(255,255,255,.08);--panel:rgba(22,34,82,.55);--ink:#eaf0ff;--muted:#a9b8e6;--line:rgba(255,255,255,.18);--navy:#3d82ff;--gold:#7fb0ff;--goldbg:rgba(255,255,255,.07);--user:#2f6bf0;--head:#9cc2ff;--glass-sh:0 10px 28px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.12);--page:radial-gradient(circle at 0 0,rgba(61,130,255,.28) 0 18%,transparent 34%),radial-gradient(circle at 100% 100%,rgba(90,60,220,.25) 0 16%,transparent 34%),linear-gradient(145deg,#0a1230,#0d1a45 55%,#0a1232)}}
+:root[data-theme="dark"]{--bg:rgba(255,255,255,.08);--panel:rgba(22,34,82,.55);--ink:#eaf0ff;--muted:#a9b8e6;--line:rgba(255,255,255,.18);--navy:#3d82ff;--gold:#7fb0ff;--goldbg:rgba(255,255,255,.07);--user:#2f6bf0;--head:#9cc2ff;--glass-sh:0 10px 28px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.12);--page:radial-gradient(circle at 0 0,rgba(61,130,255,.28) 0 18%,transparent 34%),radial-gradient(circle at 100% 100%,rgba(90,60,220,.25) 0 16%,transparent 34%),linear-gradient(145deg,#0a1230,#0d1a45 55%,#0a1232)}
+body{background:var(--page) fixed,var(--bg-solid,#e9f1ff);color:var(--ink)}
+header,.bar,.hist,.panel,.composer,.menu,.bot,.welcome{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+header{margin:12px 12px 0;border:1px solid var(--line);border-radius:26px;background:var(--panel);color:var(--ink);box-shadow:var(--glass-sh)}
+h1{font:700 26px "Instrument Sans",system-ui,sans-serif;letter-spacing:-1px;color:var(--ink)}
+header p{color:var(--muted)}
+.btn,header .btn{font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px 14px;box-shadow:var(--glass-sh)}
+.btn:hover,header .btn:hover{background:var(--bg);border-color:var(--gold)}
+.btn.primary,header .btn.primary{background:var(--cta);color:#fff;border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 22px rgba(31,86,226,.32),inset 0 1px 1px rgba(255,255,255,.6)}
+#who{border-radius:50%}
+.menu{border-radius:18px;background:var(--panel)}
+.bar,.hist,.panel{margin:10px 12px 0;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:var(--glass-sh)}
+select,.prow input,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 2px rgba(255,255,255,.6);font-weight:500}
+select{padding:8px 10px}
+.chip{font-weight:600;color:var(--gold);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 14px;box-shadow:var(--glass-sh)}
+.chip:hover{background:var(--cta);color:#fff;border-color:transparent}
+.modes{background:transparent;border-top:0}
+.composer{margin:0 12px;background:transparent;padding:10px 0 6px}
+.composer .wrap,.modes{max-width:804px;margin:0 auto}
+.modes{padding:10px 12px 0}
+textarea{padding:13px 16px;border-radius:20px}
+button.send{background:var(--cta);border:1px solid rgba(255,255,255,.75);border-radius:20px;font-weight:700;box-shadow:0 10px 22px rgba(31,86,226,.32),inset 0 1px 1px rgba(255,255,255,.6)}
+button.send.stop{background:#8a2a2a}
+.note{background:transparent;color:var(--muted)}
+.welcome{border:1px solid var(--line);border-left-width:1px;border-radius:26px;background:var(--panel);padding:20px 22px;box-shadow:var(--glass-sh)}
+.welcome h2{font:700 24px "Instrument Sans",system-ui,sans-serif;letter-spacing:-.8px}
+.bot{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:26px;background:var(--panel);padding:18px 22px;box-shadow:var(--glass-sh)}
+.user{background:var(--cta);border:1px solid rgba(255,255,255,.7);border-radius:24px;box-shadow:0 10px 22px rgba(31,86,226,.28)}
+.bot blockquote{border-left-color:var(--gold)}
+.nt{border-radius:16px;background:var(--bg)}
+.votd{border-top-color:var(--line)}
+
+/* Button and control layout */
+header{justify-content:space-between;padding:14px 20px}
+.hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.hb .btn{white-space:nowrap;min-height:38px}
+#who{width:38px;height:38px;padding:0;flex:none}
+#theme{margin-left:2px}
+.bar{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:12px;padding:12px 16px}
+.bar label{min-width:0}
+.bar select{width:100%}
+.modes{flex-wrap:wrap;justify-content:center;overflow:visible;gap:8px;padding:10px 12px 2px}
+.follow{justify-content:flex-start}
+.tools .btn{min-height:30px}
+.composer .wrap{align-items:stretch}
+button.send{min-width:92px}
+@media(max-width:760px){
+ header{padding:12px 14px;gap:10px}
+ .title{flex:1 1 100%;min-width:0}
+ .hb{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .hb .btn{min-width:0;padding:8px 4px;font-size:13px;text-align:center}
+ .title{padding-right:92px}
+ .hb #who,.hb #theme{position:absolute;top:14px;width:38px;padding:0;margin:0}
+ .hb #who{right:60px}.hb #theme{right:14px}
+ #theme{font-size:0}#theme:before{content:"◐";font-size:18px;line-height:1}
+ .bar{grid-template-columns:1fr 1fr;gap:10px}
+ .bar label:first-child{grid-column:1/-1}
+ .modes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+ .modes::-webkit-scrollbar{display:none}
+ .modes .chip{flex:none}
+ .composer .wrap{gap:8px}
+ button.send{min-width:76px;padding:12px}
+}
 </style>
 </head>
 <body>
@@ -132,22 +209,23 @@ body.authed .gate{display:none}
 <main id="main"><div class="wrap" id="log"></div></main>
 <div class="modes" id="modes" aria-label="Quick sermon tools"></div>
 <div class="composer"><div class="wrap">
-  <textarea id="in" rows="1" placeholder="Type a passage, topic, or question…" aria-label="Your message"></textarea>
+  <textarea id="in" rows="1" placeholder="Passage, topic, or question…" aria-label="Your message"></textarea>
   <button class="send" id="send">Send</button>
 </div></div>
 <div class="note">AI can make mistakes. Check Scripture references and quotations against your Bible, and let the Holy Spirit guide your final message.</div>
 
 <div class="gate load" id="gate"><div class="card">
-  <div class="logo">📖</div>
-  <h2>Sermon Prep Companion</h2>
+  <div class="logo" aria-hidden="true">📖</div>
+  <h2>Welcome back</h2>
   <p class="sub">Sign in to study Scripture and prepare sermons. Your saved sermons and notes follow you to every device.</p>
-  <button class="g-btn hide-r" id="gGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg> Continue with Google</button>
-  <div class="or hide-r"><span>or</span></div>
-  <input class="hide-r" id="gEmail" type="email" placeholder="Email address" autocomplete="email" aria-label="Email address">
-  <input id="gPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+  <div class="field hide-r"><span class="ficon" aria-hidden="true">✉</span><input id="gEmail" type="email" placeholder="Email" autocomplete="email" aria-label="Email address"></div>
+  <div class="field"><span class="ficon" aria-hidden="true">♙</span><input id="gPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button class="eye" id="gEye" type="button" aria-label="Show password">◉</button></div>
+  <button class="link hide-r" id="gForgot">Forgot password?</button>
   <button class="g-main" id="gSubmit">Sign in</button>
+  <div class="or hide-r"><span>OR</span></div>
+  <button class="g-btn hide-r" id="gGoogle"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.318 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg> Continue with Google</button>
   <button class="link hide-r" id="gLink">Email me a sign-in link</button>
-  <div class="row2 hide-r"><button class="link" id="gToggle">Create an account</button><button class="link" id="gForgot">Forgot password?</button></div>
+  <div class="row2 hide-r"><button class="link" id="gToggle">Create account</button></div>
   <p class="gmsg" id="gMsg" role="status"></p>
   <p class="fine">AI can make mistakes. Check Scripture references against your Bible.</p>
 </div></div>
@@ -481,6 +559,12 @@ async function boot(){
     const email = g("gEmail").value.trim(); if(!email){ msg("Enter your email first.", true); return; }
     const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin});
     msg(error ? error.message : "Check your email for a password reset link.", !!error);
+  };
+  g("gEye").onclick = () => {
+    const visible = g("gPass").type === "text";
+    g("gPass").type = visible ? "password" : "text";
+    g("gEye").textContent = visible ? "◉" : "◌";
+    g("gEye").setAttribute("aria-label", visible ? "Show password" : "Hide password");
   };
   g("gPass").addEventListener("keydown", e => { if(e.key==="Enter") g("gSubmit").click(); });
   sb.auth.onAuthStateChange((ev, sess) => {
