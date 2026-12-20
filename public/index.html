@@ -537,27 +537,30 @@ async function boot(){
   let cfg = null; try{ const r = await fetch("/api/config"); if(r.ok) cfg = await r.json(); }catch(e){}
   gate.classList.remove("load");
   if(!cfg || !cfg.url || !cfg.anonKey || !window.supabase){ msg("Sign-in is not set up yet. The site owner needs to add the Supabase settings.", true); return; }
-  sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  const AUTH_REDIRECT = "https://sermon-tan.vercel.app/";
+  sb = window.supabase.createClient(cfg.url, cfg.anonKey, {auth:{detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}});
   window.getToken = async () => { const {data} = await sb.auth.getSession(); return data.session ? data.session.access_token : null; };
-  g("gGoogle").onclick = async () => { msg(""); const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.origin}}); if(error) msg(error.message, true); };
+  g("gGoogle").onclick = async () => { msg("Opening Google sign-in…"); const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:AUTH_REDIRECT}}); if(error) msg(error.message, true); };
   g("gToggle").onclick = () => setMode(mode==="in" ? "up" : "in");
   g("gSubmit").onclick = async () => {
     const email = g("gEmail").value.trim(), pass = g("gPass").value;
     if(!email || !pass){ msg("Enter your email and password.", true); return; }
     if(mode==="up" && pass.length < 6){ msg("Use a password with at least 6 characters.", true); return; }
     msg("Please wait…");
-    const res = mode==="in" ? await sb.auth.signInWithPassword({email, password:pass}) : await sb.auth.signUp({email, password:pass, options:{emailRedirectTo:location.origin}});
+    const res = mode==="in" ? await sb.auth.signInWithPassword({email, password:pass}) : await sb.auth.signUp({email, password:pass, options:{emailRedirectTo:AUTH_REDIRECT}});
     if(res.error){ msg(res.error.message, true); return; }
     if(mode==="up" && !res.data.session) msg("Check your email to confirm your account, then sign in.");
   };
   g("gLink").onclick = async () => {
     const email = g("gEmail").value.trim(); if(!email){ msg("Enter your email first.", true); return; }
-    const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.origin}});
+    msg("Sending sign-in link…");
+    const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:AUTH_REDIRECT}});
     msg(error ? error.message : "Check your email for a sign-in link.", !!error);
   };
   g("gForgot").onclick = async () => {
     const email = g("gEmail").value.trim(); if(!email){ msg("Enter your email first.", true); return; }
-    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin});
+    msg("Sending password reset link…");
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:AUTH_REDIRECT});
     msg(error ? error.message : "Check your email for a password reset link.", !!error);
   };
   g("gEye").onclick = () => {
