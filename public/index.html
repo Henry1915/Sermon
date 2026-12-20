@@ -575,6 +575,8 @@ async function boot(){
   const {data} = await sb.auth.getSession();
   if(data.session && !started && !recovery) enter(data.session);
 }
+// Never leave users staring at an empty background if configuration or auth is slow.
+setTimeout(() => gate.classList.remove("load"), 3500);
 boot();
 })();
 </script>
