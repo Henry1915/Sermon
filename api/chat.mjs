@@ -78,7 +78,7 @@ export default async function handler(req) {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        accept: "text/event-stream",
+        accept: "application/json",
         authorization: `Bearer ${key}`,
         "HTTP-Referer": "https://sermon-tan.vercel.app",
         "X-Title": "Sermon Prep Companion",
@@ -86,7 +86,7 @@ export default async function handler(req) {
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "openrouter/free",
         max_tokens: 3000,
-        stream: true,
+        stream: false,
         messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
       }),
       signal: ac.signal,
@@ -98,47 +98,25 @@ export default async function handler(req) {
   }
 
   if (!upstream.ok) {
-    console.error("Anthropic error", upstream.status, await upstream.text());
+    console.error("OpenRouter error", upstream.status, await upstream.text());
     return json(
       { error: upstream.status === 429 ? "The service is busy. Try again shortly." : "The assistant could not respond. Try again." },
       upstream.status === 429 ? 429 : 502,
     );
   }
 
-  // Translate OpenAI-compatible SSE chunks into the Anthropic-style events
-  // already consumed by the existing browser client.
-  const decoder = new TextDecoder();
-  const encoder = new TextEncoder();
-  let buffer = "";
-  const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        const reader = upstream.body.getReader();
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            if (!line.startsWith("data:")) continue;
-            const raw = line.slice(5).trim();
-            if (!raw || raw === "[DONE]") continue;
-            let event;
-            try { event = JSON.parse(raw); } catch { continue; }
-            const text = event?.choices?.[0]?.delta?.content;
-            if (!text) continue;
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text } })}\n\n`));
-          }
-        }
-        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-        controller.close();
-      } catch (error) {
-        controller.error(error);
-      }
-    },
-  });
-  return new Response(stream, {
+  let result;
+  try { result = await upstream.json(); } catch {
+    return json({ error: "The assistant returned an invalid response. Try again." }, 502);
+  }
+  const text = result?.choices?.[0]?.message?.content;
+  if (!text) return json({ error: "The assistant returned an empty response. Try again." }, 502);
+
+  // Keep the existing browser SSE contract while buffering upstream responses
+  // for compatibility with Vercel's Node function runtime.
+  const event = JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text } });
+  const sseBody = `data: ${event}\n\ndata: [DONE]\n\n`;
+  return new Response(sseBody, {
     headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
   });
 }
