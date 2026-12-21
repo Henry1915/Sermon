@@ -540,7 +540,11 @@ async function boot(){
   const AUTH_REDIRECT = "https://sermon-tan.vercel.app/";
   sb = window.supabase.createClient(cfg.url, cfg.anonKey, {auth:{detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}});
   window.getToken = async () => { const {data} = await sb.auth.getSession(); return data.session ? data.session.access_token : null; };
-  g("gGoogle").onclick = () => { msg("Google sign-in is not enabled for this project yet. Use Create account or Email me a sign-in link below.", true); };
+  g("gGoogle").onclick = async () => {
+    msg("Redirecting to Google…");
+    const res = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:AUTH_REDIRECT}});
+    if(res.error) msg(res.error.message || "Google sign-in failed.", true);
+  };
   g("gToggle").onclick = () => setMode(mode==="in" ? "up" : "in");
   g("gSubmit").onclick = async () => {
     const email = g("gEmail").value.trim(), pass = g("gPass").value;
