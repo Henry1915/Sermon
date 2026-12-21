@@ -62,6 +62,7 @@ button.send.stop{background:#8a2a2a}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .note{font-size:12px;color:var(--muted);text-align:center;padding:0 20px 8px;background:var(--panel)}
 .panel{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 20px;max-height:50vh;overflow:auto}.panel.open{display:block}
+.settings-panel{padding:14px 16px}.settings-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;color:var(--ink);font-size:14px}.settings-title small{color:var(--muted);font-weight:400}.settings-panel .bar{margin:0;border:0;box-shadow:none;background:transparent;padding:0}
 .ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .prow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .prow input{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;flex:1;min-width:170px}
@@ -187,6 +188,7 @@ button.send{min-width:92px}
     <button class="btn primary" id="new">New sermon</button>
     <button class="btn" id="hbtn">Saved sermons</button>
     <button class="btn" id="tbtn">Study tools</button>
+    <button class="btn" id="sbtn">Settings</button>
     <button class="btn" id="who" hidden aria-label="Account"></button>
     <button class="btn" id="theme" aria-label="Switch light or dark theme">Theme</button>
   </div>
@@ -194,7 +196,9 @@ button.send{min-width:92px}
 </header>
 <div class="hist" id="hist"></div>
 <div class="panel" id="panel"></div>
-<div class="bar">
+<div class="panel settings-panel" id="settingsPanel">
+  <div class="settings-title"><strong>Sermon settings</strong><small>These guide the assistant’s response.</small></div>
+  <div class="bar">
   <label>Tradition
     <select id="trad"><option>Non-denominational evangelical</option><option>Baptist</option><option>Reformed / Presbyterian</option><option>Pentecostal / Charismatic</option><option>Methodist / Anglican</option><option>Catholic</option><option>Seventh-day Adventist</option></select></label>
   <label>Bible translation
@@ -205,6 +209,7 @@ button.send{min-width:92px}
     <select id="aud"><option>Mixed congregation</option><option>Youth</option><option>Men</option><option>Women</option><option>Children</option><option>Seekers and new believers</option></select></label>
   <label>Reply language
     <select id="lang"><option>English</option><option>Twi</option><option>French</option><option>Spanish</option><option>Portuguese</option></select></label>
+  </div>
 </div>
 <main id="main"><div class="wrap" id="log"></div></main>
 <div class="modes" id="modes" aria-label="Quick sermon tools"></div>
@@ -484,8 +489,9 @@ function drawNotes(p){
     p.appendChild(d);
   });
 }
-$("tbtn").onclick = () => { const p = $("panel"); if(p.classList.contains("open")) p.classList.remove("open"); else drawPanel(ptab); };
-$("hbtn").onclick = () => { $("panel").classList.remove("open"); showHist(); };
+$("tbtn").onclick = () => { const p = $("panel"); $("settingsPanel").classList.remove("open"); if(p.classList.contains("open")) p.classList.remove("open"); else drawPanel(ptab); };
+$("sbtn").onclick = () => { const p = $("settingsPanel"); $("panel").classList.remove("open"); $("hist").classList.remove("open"); p.classList.toggle("open"); };
+$("hbtn").onclick = () => { $("panel").classList.remove("open"); $("settingsPanel").classList.remove("open"); showHist(); };
 
 render();
 }
