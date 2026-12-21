@@ -36,7 +36,10 @@ export default async function handler(req) {
     return json({ error: "The site is not configured yet. Add OPENROUTER_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY." }, 500);
   }
 
-  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const authHeader = typeof req.headers?.get === "function"
+    ? req.headers.get("authorization")
+    : (req.headers?.authorization || req.headers?.Authorization || "");
+  const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "Please sign in to continue." }, 401);
 
   let user;
@@ -57,7 +60,11 @@ export default async function handler(req) {
   }
 
   let body;
-  try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+  try {
+    body = req.body && typeof req.body === "object"
+      ? req.body
+      : (typeof req.body === "string" ? JSON.parse(req.body) : await req.json());
+  } catch { return json({ error: "Bad request" }, 400); }
 
   const settings = {};
   for (const k of Object.keys(OPTS)) settings[k] = pick(k, body?.settings?.[k]);
