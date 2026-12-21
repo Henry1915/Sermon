@@ -9,6 +9,7 @@ A website where signed-in preachers study Scripture and prepare sermons with AI.
 - `api/config.mjs`: Vercel serverless function that gives the browser the public Supabase settings
 - `supabase.sql`: database table for synced data
 - `vercel.json`: security headers and Vercel settings
+- `public/manifest.webmanifest`, `public/sw.js`, and `public/icon.svg`: installable PWA metadata, offline shell, and app icon
 
 ## 1. Set up Supabase
 
@@ -45,3 +46,7 @@ Email sign-in and password reset use Supabase's configured email provider. Add c
 ## Local testing
 
 Serve the `public` folder with a local static server and provide the API routes through Vercel's local development command. Keep secrets in a local `.env` file and never commit it.
+
+## Install as a web app
+
+Open the deployed site in a supported browser and use the browser's **Install app** or **Add to Home Screen** action. The app shell can open offline, but authentication, synced data, and AI sermon generation require an internet connection.
