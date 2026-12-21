@@ -91,7 +91,7 @@ export default async function handler(req) {
         "X-Title": "Sermon Prep Companion",
       },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || "openrouter/free",
+        model: process.env.OPENROUTER_MODEL || "liquid/lfm-3-1.7b:free",
         max_tokens: 3000,
         stream: false,
         messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
