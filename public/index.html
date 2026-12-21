@@ -156,7 +156,7 @@ button.send.stop{background:#8a2a2a}
 
 /* Button and control layout */
 header{justify-content:space-between;padding:14px 20px}
-main:has(.welcome){flex:0 0 auto}
+.empty-chat main{flex:0 0 auto}
 main{padding:clamp(10px,2vw,20px)}
 .hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .hb .btn{white-space:nowrap;min-height:38px}
@@ -398,6 +398,7 @@ async function send(){
   if(busy){ if(ctrl) ctrl.abort(); return; }
   const text = input.value.trim(); if(!text) return;
   input.value = ""; input.style.height = "auto";
+  document.body.classList.remove("empty-chat");
   const w = $("welcome"); if(w) w.remove();
   clearFollow(); add("user", text); history.push({role:"user", content:text}); setBusy(true); await run();
 }
@@ -416,6 +417,7 @@ function persist(){
   store.set("sp_chats", all.slice(0, 30));
 }
 function render(){
+  document.body.classList.toggle("empty-chat", !history.length);
   log.innerHTML = ""; if(!history.length){ welcome(); return; }
   history.forEach(m => add(m.role==="user"?"user":"bot", m.content));
   const bots = log.querySelectorAll(".bot"); if(bots.length && history[history.length-1].role==="assistant") finish(bots[bots.length-1], history[history.length-1].content);
