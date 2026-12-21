@@ -70,21 +70,32 @@ export default async function handler(req) {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Bad request" }, 400);
 
-  const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${key}`,
-      "HTTP-Referer": "https://sermon-prep-theta.vercel.app",
-      "X-Title": "Sermon Prep Companion",
-    },
-    body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || "openrouter/free",
-      max_tokens: 3000,
-      stream: true,
-      messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
-    }),
-  });
+  let upstream;
+  try {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 45000);
+    upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "text/event-stream",
+        authorization: `Bearer ${key}`,
+        "HTTP-Referer": "https://sermon-tan.vercel.app",
+        "X-Title": "Sermon Prep Companion",
+      },
+      body: JSON.stringify({
+        model: process.env.OPENROUTER_MODEL || "openrouter/free",
+        max_tokens: 3000,
+        stream: true,
+        messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
+      }),
+      signal: ac.signal,
+    });
+    clearTimeout(timer);
+  } catch (error) {
+    console.error("OpenRouter request failed", error);
+    return json({ error: "The assistant service did not respond. Try again shortly." }, 502);
+  }
 
   if (!upstream.ok) {
     console.error("Anthropic error", upstream.status, await upstream.text());
@@ -102,8 +113,11 @@ export default async function handler(req) {
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        for await (const chunk of upstream.body) {
-          buffer += decoder.decode(chunk, { stream: true });
+        const reader = upstream.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
           for (const line of lines) {
