@@ -26,10 +26,10 @@ A website where signed-in preachers study Scripture and prepare sermons with AI.
    - `SUPABASE_URL` — the Supabase Project URL
    - `SUPABASE_ANON_KEY` — the Supabase anon public key
    - `ALLOWED_EMAILS` — optional comma-separated emails if access should be restricted
-   - `OPENROUTER_MODEL` — optional; defaults to `openrouter/free`
+   - `OPENROUTER_MODEL` — optional; defaults to `liquid/lfm-3-1.7b:free`
 5. Deploy, then copy the Vercel deployment URL.
 
-The OpenRouter key is used only by the serverless function and is never sent to the browser. Every chat request also verifies the Supabase access token before calling OpenRouter. The default model router selects an available free model, subject to OpenRouter's limits and availability.
+The OpenRouter key is used only by the serverless function and is never sent to the browser. Every chat request also verifies the Supabase access token before calling OpenRouter. The default is a smaller free model chosen for responsiveness; OpenRouter rate limits and model availability still apply. Set `OPENROUTER_MODEL` to use another supported model.
 
 ## 3. Configure Supabase authentication
 

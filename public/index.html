@@ -543,7 +543,7 @@ async function boot(){
   let cfg = null; try{ const r = await fetch("/api/config"); if(r.ok) cfg = await r.json(); }catch(e){}
   gate.classList.remove("load");
   if(!cfg || !cfg.url || !cfg.anonKey || !window.supabase){ msg("Sign-in is not set up yet. The site owner needs to add the Supabase settings.", true); return; }
-  const AUTH_REDIRECT = "https://sermon-tan.vercel.app/";
+  const AUTH_REDIRECT = location.origin + "/";
   sb = window.supabase.createClient(cfg.url, cfg.anonKey, {auth:{detectSessionInUrl:true, persistSession:true, autoRefreshToken:true}});
   window.getToken = async () => { const {data} = await sb.auth.getSession(); return data.session ? data.session.access_token : null; };
   g("gGoogle").onclick = async () => {
