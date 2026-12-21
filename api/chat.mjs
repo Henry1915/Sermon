@@ -23,40 +23,43 @@ Guidelines:
 - Do not produce hateful or manipulative content. Gently remind users the sermon should be prayerfully finished by them.
 Preacher's settings: tradition = ${s.trad}; Bible translation = ${s.tr}; sermon length = ${s.len}; audience = ${s.aud}. Write your reply in ${s.lang}.`;
 
-const json = (obj, status = 200) =>
-  new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
+const json = (res, obj, status = 200) => {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(obj));
+};
 
-export default async function handler(req) {
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+export default async function handler(req, res) {
+  if (req.method !== "POST") return json(res, { error: "Method not allowed" }, 405);
 
   const key = process.env.OPENROUTER_API_KEY;
   const sbUrl = process.env.SUPABASE_URL;
   const sbAnon = process.env.SUPABASE_ANON_KEY;
   if (!key || !sbUrl || !sbAnon) {
-    return json({ error: "The site is not configured yet. Add OPENROUTER_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY." }, 500);
+    return json(res, { error: "The site is not configured yet. Add OPENROUTER_API_KEY, SUPABASE_URL and SUPABASE_ANON_KEY." }, 500);
   }
 
   const authHeader = typeof req.headers?.get === "function"
     ? req.headers.get("authorization")
     : (req.headers?.authorization || req.headers?.Authorization || "");
   const token = authHeader.replace(/^Bearer\s+/i, "");
-  if (!token) return json({ error: "Please sign in to continue." }, 401);
+  if (!token) return json(res, { error: "Please sign in to continue." }, 401);
 
   let user;
   try {
     const who = await fetch(`${sbUrl}/auth/v1/user`, {
       headers: { apikey: sbAnon, authorization: `Bearer ${token}` },
     });
-    if (!who.ok) return json({ error: "Your session has expired. Please sign in again." }, 401);
+    if (!who.ok) return json(res, { error: "Your session has expired. Please sign in again." }, 401);
     user = await who.json();
   } catch {
-    return json({ error: "Could not verify your sign-in. Try again." }, 502);
+    return json(res, { error: "Could not verify your sign-in. Try again." }, 502);
   }
 
   const allowed = (process.env.ALLOWED_EMAILS || "")
     .toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
   if (allowed.length && !allowed.includes((user.email || "").toLowerCase())) {
-    return json({ error: "This account does not have access." }, 403);
+    return json(res, { error: "This account does not have access." }, 403);
   }
 
   let body;
@@ -64,7 +67,7 @@ export default async function handler(req) {
     body = req.body && typeof req.body === "object"
       ? req.body
       : (typeof req.body === "string" ? JSON.parse(req.body) : await req.json());
-  } catch { return json({ error: "Bad request" }, 400); }
+  } catch { return json(res, { error: "Bad request" }, 400); }
 
   const settings = {};
   for (const k of Object.keys(OPTS)) settings[k] = pick(k, body?.settings?.[k]);
@@ -75,7 +78,7 @@ export default async function handler(req) {
     content: String(m?.content ?? "").slice(0, 12000),
   }));
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
-  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Bad request" }, 400);
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json(res, { error: "Bad request" }, 400);
 
   let upstream;
   try {
@@ -101,12 +104,12 @@ export default async function handler(req) {
     clearTimeout(timer);
   } catch (error) {
     console.error("OpenRouter request failed", error);
-    return json({ error: "The assistant service did not respond. Try again shortly." }, 502);
+    return json(res, { error: "The assistant service did not respond. Try again shortly." }, 502);
   }
 
   if (!upstream.ok) {
     console.error("OpenRouter error", upstream.status, await upstream.text());
-    return json(
+    return json(res,
       { error: upstream.status === 429 ? "The service is busy. Try again shortly." : "The assistant could not respond. Try again." },
       upstream.status === 429 ? 429 : 502,
     );
@@ -114,18 +117,19 @@ export default async function handler(req) {
 
   let result;
   try { result = await upstream.json(); } catch {
-    return json({ error: "The assistant returned an invalid response. Try again." }, 502);
+    return json(res, { error: "The assistant returned an invalid response. Try again." }, 502);
   }
   const text = result?.choices?.[0]?.message?.content;
-  if (!text) return json({ error: "The assistant returned an empty response. Try again." }, 502);
+  if (!text) return json(res, { error: "The assistant returned an empty response. Try again." }, 502);
 
   // Keep the existing browser SSE contract while buffering upstream responses
   // for compatibility with Vercel's Node function runtime.
   const event = JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text } });
   const sseBody = `data: ${event}\n\ndata: [DONE]\n\n`;
-  return new Response(sseBody, {
-    headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
-  });
+  res.statusCode = 200;
+  res.setHeader("content-type", "text/event-stream");
+  res.setHeader("cache-control", "no-cache");
+  res.end(sseBody);
 }
 
 export const config = { maxDuration: 60 };
