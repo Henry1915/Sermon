@@ -368,7 +368,8 @@ function settings(){ const o = {}; SETS.forEach(k => o[k] = $(k).value); return 
 async function run(){
   const bot = add("bot", "Thinking…");
   const msgs = history.map(m => ({role:m.role, content:m.content}));
-  ctrl = new AbortController(); let partial = "";
+  ctrl = new AbortController(); let partial = "", timedOut = false;
+  const timeout = setTimeout(() => { timedOut = true; ctrl.abort(); }, 35000);
   const keep = () => { history.push({role:"assistant", content:partial}); bot.innerHTML = md(partial); finish(bot, partial); persist(); };
   try{
     const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+((window.getToken && await window.getToken()) || "")}, body:JSON.stringify({settings:settings(), messages:msgs}), signal:ctrl.signal});
@@ -390,6 +391,7 @@ async function run(){
     keep();
   }catch(e){
     if(partial){ keep(); }
+    else if(timedOut){ history.pop(); bot.innerHTML = '<span class="err">The AI service took too long to respond. Please try again in a moment.</span>'; }
     else if(ctrl.signal.aborted || (e && e.name==="AbortError")){ bot.remove(); history.pop(); }
     else {
       history.pop();
@@ -398,7 +400,7 @@ async function run(){
       bot.innerHTML = '<span class="err">' + esc(m) + "</span>";
     }
   }
-  setBusy(false); ctrl = null; input.focus();
+  clearTimeout(timeout); setBusy(false); ctrl = null; input.focus();
 }
 async function send(){
   if(busy){ if(ctrl) ctrl.abort(); return; }

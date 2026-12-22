@@ -98,7 +98,7 @@ export default async function handler(req, res) {
     let upstream;
     try {
       const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), 14000);
+      const timer = setTimeout(() => ac.abort(), 10000);
       upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
