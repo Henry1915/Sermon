@@ -124,6 +124,7 @@ body.authed .gate{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:rgba(255,255,255,.08);--panel:rgba(22,34,82,.55);--ink:#eaf0ff;--muted:#a9b8e6;--line:rgba(255,255,255,.18);--navy:#3d82ff;--gold:#7fb0ff;--goldbg:rgba(255,255,255,.07);--user:#2f6bf0;--head:#9cc2ff;--glass-sh:0 10px 28px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.12);--page:radial-gradient(circle at 0 0,rgba(61,130,255,.28) 0 18%,transparent 34%),radial-gradient(circle at 100% 100%,rgba(90,60,220,.25) 0 16%,transparent 34%),linear-gradient(145deg,#0a1230,#0d1a45 55%,#0a1232)}}
 :root[data-theme="dark"]{--bg:rgba(255,255,255,.08);--panel:rgba(22,34,82,.55);--ink:#eaf0ff;--muted:#a9b8e6;--line:rgba(255,255,255,.18);--navy:#3d82ff;--gold:#7fb0ff;--goldbg:rgba(255,255,255,.07);--user:#2f6bf0;--head:#9cc2ff;--glass-sh:0 10px 28px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.12);--page:radial-gradient(circle at 0 0,rgba(61,130,255,.28) 0 18%,transparent 34%),radial-gradient(circle at 100% 100%,rgba(90,60,220,.25) 0 16%,transparent 34%),linear-gradient(145deg,#0a1230,#0d1a45 55%,#0a1232)}
 body{background:var(--page) fixed,var(--bg-solid,#e9f1ff);color:var(--ink);overflow-x:hidden}
+header,main,.wrap,.modes,.composer,.composer .wrap{width:100%;max-width:100%;min-width:0}
 header,.bar,.hist,.panel,.composer,.menu,.bot,.welcome{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 header{margin:12px 12px 0;border:1px solid var(--line);border-radius:26px;background:var(--panel);color:var(--ink);box-shadow:var(--glass-sh)}
 h1{font:700 26px "Instrument Sans",system-ui,sans-serif;letter-spacing:-1px;color:var(--ink)}
@@ -181,9 +182,8 @@ button.send{min-width:92px}
  #theme{font-size:0}#theme:before{content:"◐";font-size:18px;line-height:1}
  .bar{grid-template-columns:1fr 1fr;gap:10px}
  .bar label:first-child{grid-column:1/-1}
- .modes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
- .modes::-webkit-scrollbar{display:none}
- .modes .chip{flex:none}
+ .modes{flex-wrap:wrap;justify-content:center;overflow:hidden;gap:6px;padding:8px 8px 2px}
+ .modes .chip{flex:1 1 auto;min-width:0;padding:7px 9px;font-size:12px;text-align:center}
  .composer .wrap{gap:8px}
  button.send{min-width:76px;padding:12px}
 }
@@ -210,6 +210,12 @@ button.send{min-width:92px}
  textarea{min-width:0;padding:11px 12px;border-radius:16px}
  button.send{min-width:68px;padding:11px 9px;border-radius:16px}
  .note{font-size:11px;padding:0 10px 6px}
+}
+@media(max-width:360px){
+ .title{padding-right:82px}
+ .hb .btn{font-size:11px}
+ .modes .chip{padding-left:6px;padding-right:6px;font-size:11px}
+ textarea{font-size:14px}
 }
 </style>
 </head>
