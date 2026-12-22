@@ -84,47 +84,69 @@ export default async function handler(req, res) {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json(res, { error: "Bad request" }, 400);
 
-  let upstream;
-  try {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 45000);
-    upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        accept: "application/json",
-        authorization: `Bearer ${key}`,
-        "HTTP-Referer": "https://sermon-tan.vercel.app",
-        "X-Title": "Sermon Prep Companion",
-      },
-      body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || "liquid/lfm-3-1.7b:free",
-        max_tokens: 3000,
-        stream: false,
-        messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
-      }),
-      signal: ac.signal,
-    });
-    clearTimeout(timer);
-  } catch (error) {
-    console.error("OpenRouter request failed", error);
-    return json(res, { error: "The assistant service did not respond. Try again shortly." }, 502);
+  const models = process.env.OPENROUTER_MODEL
+    ? [process.env.OPENROUTER_MODEL]
+    : [
+        "liquid/lfm-3-1.7b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "google/gemma-4-26b-a4b-it:free",
+      ];
+  let text = "";
+  let sawBusy = false;
+  let sawEmpty = false;
+  for (const model of models) {
+    let upstream;
+    try {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 14000);
+      upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+          authorization: `Bearer ${key}`,
+          "HTTP-Referer": "https://sermon-tan.vercel.app",
+          "X-Title": "Sermon Prep Companion",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 3000,
+          stream: false,
+          messages: [{ role: "system", content: SYSTEM(settings) }, ...msgs],
+        }),
+        signal: ac.signal,
+      });
+      clearTimeout(timer);
+    } catch (error) {
+      console.error("OpenRouter request failed", model, error?.name || "error");
+      continue;
+    }
+    if (!upstream.ok) {
+      sawBusy ||= upstream.status === 429 || upstream.status === 503;
+      console.error("OpenRouter error", model, upstream.status);
+      continue;
+    }
+    let result;
+    try { result = await upstream.json(); } catch {
+      continue;
+    }
+    const content = result?.choices?.[0]?.message?.content;
+    text = typeof content === "string"
+      ? content.trim()
+      : Array.isArray(content)
+        ? content.map(part => typeof part === "string" ? part : part?.text || "").join("\n").trim()
+        : String(result?.choices?.[0]?.text || "").trim();
+    if (text) break;
+    sawEmpty = true;
   }
-
-  if (!upstream.ok) {
-    console.error("OpenRouter error", upstream.status, await upstream.text());
-    return json(res,
-      { error: upstream.status === 429 ? "The service is busy. Try again shortly." : "The assistant could not respond. Try again." },
-      upstream.status === 429 ? 429 : 502,
-    );
+  if (!text) {
+    const error = sawBusy
+      ? "The AI service is busy right now. Please wait a moment and try again."
+      : sawEmpty
+        ? "The AI service returned no usable text. Please try the request again."
+        : "The assistant service did not respond. Please try again shortly.";
+    return json(res, { error }, sawBusy ? 429 : 502);
   }
-
-  let result;
-  try { result = await upstream.json(); } catch {
-    return json(res, { error: "The assistant returned an invalid response. Try again." }, 502);
-  }
-  const text = result?.choices?.[0]?.message?.content;
-  if (!text) return json(res, { error: "The assistant returned an empty response. Try again." }, 502);
 
   // Keep the existing browser SSE contract while buffering upstream responses
   // for compatibility with Vercel's Node function runtime.
