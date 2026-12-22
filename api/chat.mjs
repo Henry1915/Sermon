@@ -87,7 +87,7 @@ export default async function handler(req, res) {
   const models = process.env.OPENROUTER_MODEL
     ? [process.env.OPENROUTER_MODEL]
     : [
-        "liquid/lfm-3-1.7b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
         "nvidia/nemotron-3.5-lightning:free",
         "google/gemma-4-26b-a4b-it:free",
       ];
